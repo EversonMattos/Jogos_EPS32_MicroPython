@@ -28,20 +28,80 @@ Jogos no estilo dos clássicos, escritos em MicroPython para o ESP32 com display
 - Buzzer passivo
 - Encoder rotativo com botão (HY40 ou similar) ou botões simples, conforme o jogo
 
-## Ligações
+## Circuitos
 
-**Display (todos os jogos):** SCL no GPIO 22, SDA no GPIO 21, VCC em 3,3 V e GND no GND.
+Escolha o circuito pelo jogo:
 
-| Jogo | Controle | Buzzer |
+| Jogo | Circuito |
+|---|---|
+| `aviao_zen_encoder.py`, `brick_breaker.py`, `invasao_alien.py` | [Encoder](#circuito-com-encoder) |
+| `aviao_zen_botoes.py` | [Dois botões](#circuito-com-dois-botões) |
+| `jacare.py` | [Um botão](#circuito-com-um-botão) |
+| `jacare_com_musica.py` | [Um botão e buzzer](#circuito-com-um-botão-e-buzzer) |
+
+Antes de montar:
+
+- **Siga o nome impresso ao lado do pino, não a posição.** Os desenhos usam a placa de 38 pinos; na de 30 pinos a ordem muda. O GPIO 32, por exemplo, pode aparecer como `32`, `D32` ou `IO32`.
+- **Confira a ordem dos pinos no seu display.** Muitos módulos trazem GND antes de VCC.
+- **Use 3,3 V no display e no encoder, não 5 V.** Os GPIOs do ESP32 não toleram 5 V.
+- **Todos os GND são interligados.** Qualquer pino GND da placa serve.
+- **Os botões não precisam de resistor.** O código ativa o pull-up interno do ESP32.
+- **O buzzer do desenho é piezoelétrico passivo.** Um buzzer magnético, de baixa impedância, pode exigir mais corrente do que o GPIO fornece: use um transistor ou um módulo com driver.
+
+### Circuito com encoder
+
+![Esquemático do circuito com encoder](esquematicos/circuito_encoder.svg)
+
+| Componente | Pino | ESP32 |
 |---|---|---|
-| `jacare.py` | Botão: GPIO 15 | — |
-| `jacare_com_musica.py` | Botão: GPIO 25 | GPIO 18 |
-| `aviao_zen_botoes.py` | Sobe: GPIO 32, desce: GPIO 33 | GPIO 26 |
-| `aviao_zen_encoder.py` | CLK: GPIO 32, DT: GPIO 33, SW: GPIO 25 | GPIO 26 |
-| `brick_breaker.py` | CLK: GPIO 32, DT: GPIO 33, SW: GPIO 25 | GPIO 26 |
-| `invasao_alien.py` | CLK: GPIO 32, DT: GPIO 33, SW: GPIO 25 | GPIO 26 |
+| Display OLED | VCC | 3V3 |
+| | GND | GND |
+| | SCL | GPIO 22 |
+| | SDA | GPIO 21 |
+| Encoder | + | 3V3 |
+| | GND | GND |
+| | CLK | GPIO 32 |
+| | DT | GPIO 33 |
+| | SW | GPIO 25 |
+| Buzzer | + | GPIO 26 |
+| | − | GND |
 
-Os botões ligam o pino ao GND; o código já ativa o pull-up interno. Alimente o encoder com 3,3 V, não com 5 V.
+### Circuito com dois botões
+
+![Esquemático do circuito com dois botões](esquematicos/circuito_dois_botoes.svg)
+
+| Componente | Pino | ESP32 |
+|---|---|---|
+| Display OLED | VCC, GND, SCL, SDA | 3V3, GND, GPIO 22, GPIO 21 |
+| Botão SOBE | um lado / outro lado | GPIO 32 / GND |
+| Botão DESCE | um lado / outro lado | GPIO 33 / GND |
+| Buzzer | + / − | GPIO 26 / GND |
+
+### Circuito com um botão
+
+![Esquemático do circuito com um botão](esquematicos/circuito_um_botao.svg)
+
+| Componente | Pino | ESP32 |
+|---|---|---|
+| Display OLED | VCC, GND, SCL, SDA | 3V3, GND, GPIO 22, GPIO 21 |
+| Botão PULO | um lado / outro lado | GPIO 15 / GND |
+
+### Circuito com um botão e buzzer
+
+![Esquemático do circuito com um botão e buzzer](esquematicos/circuito_um_botao_buzzer.svg)
+
+| Componente | Pino | ESP32 |
+|---|---|---|
+| Display OLED | VCC, GND, SCL, SDA | 3V3, GND, GPIO 22, GPIO 21 |
+| Botão PULO | um lado / outro lado | GPIO 25 / GND |
+| Buzzer | + / − | GPIO 18 / GND |
+
+### Um só circuito para quase todos os jogos
+
+O circuito com encoder também serve para os dois jogos do jacaré, usando o botão do encoder para pular. Basta trocar os pinos no código:
+
+- `jacare_com_musica.py`: `BUZZER_PIN = 26`
+- `jacare.py`: `btn = machine.Pin(25, machine.Pin.IN, machine.Pin.PULL_UP)`
 
 ## Como usar
 
@@ -70,9 +130,10 @@ mpremote cp jogos/brick_breaker.py :main.py  # inicia ao ligar a placa
 ## Estrutura
 
 ```
-jogos/     um arquivo por jogo
-lib/       driver do display SSD1306
-imagens/   telas usadas neste README
+jogos/          um arquivo por jogo
+lib/            driver do display SSD1306
+esquematicos/   circuitos de ligação (SVG)
+imagens/        telas usadas neste README
 ```
 
 ## Autor
