@@ -255,6 +255,7 @@ def jogar():
             som_perdeu()
             if estado["lives"] <= 0:
                 game_over = True
+                consumir_sw()   # descarta cliques feitos durante a partida
             else:
                 estado["ball_x"] = 63.0
                 estado["ball_y"] = 40.0
@@ -266,6 +267,7 @@ def jogar():
         if not game_over and all(not b[2] for b in estado["bricks"]):
             vitoria = True
             som_vitoria()
+            consumir_sw()   # descarta cliques feitos durante a partida
 
         # ---------- Desenha tijolos ----------
         for b in estado["bricks"]:

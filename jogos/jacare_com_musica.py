@@ -87,8 +87,15 @@ class Musica:
         self.proxima_troca = 0
         self.tocando = False
         self.loop = False
+        self.fundo = None       # melodia que volta depois de um efeito
+        self.pos_fundo = 0
 
     def tocar(self, lista, loop=False):
+        if loop:
+            self.fundo = lista
+            self.pos_fundo = 0
+        elif self.loop:
+            self.pos_fundo = self.indice   # guarda onde a melodia parou
         self.fila = list(lista)
         self.indice = 0
         self.proxima_troca = 0
@@ -97,6 +104,8 @@ class Musica:
 
     def parar(self):
         self.tocando = False
+        self.loop = False
+        self.fundo = None
         buzzer.duty(0)
 
     def atualizar(self):
@@ -108,6 +117,11 @@ class Musica:
         if self.indice >= len(self.fila):
             if self.loop:
                 self.indice = 0
+            elif self.fundo:
+                # Fim do efeito: retoma a melodia de fundo
+                self.fila = list(self.fundo)
+                self.indice = self.pos_fundo % len(self.fila)
+                self.loop = True
             else:
                 self.parar()
                 return
@@ -184,6 +198,7 @@ def jogar():
                 dino_x + 2 < cacto_x + LARGURA_CACTO - 2 and
                 jacare_baixo - 2 > cacto_y + 2):
                 game_over = True
+                musica.parar()   # a melodia não volta no fim de jogo
                 musica.tocar(EFEITO_GAMEOVER, loop=False)
 
             oled.hline(0, chao_y, 128, 1)

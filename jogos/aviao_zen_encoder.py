@@ -165,7 +165,7 @@ def jogar():
             # Cada 4 pulsos = 1 detente ≈ 1 "clique" do encoder.
             # A diferença positiva (girar para um lado) sobe; negativa desce.
             delta = pos_encoder - ultimo_pos
-            detentes = delta // 4
+            detentes = int(delta / 4)   # trunca em direção a zero (// erra nos negativos)
 
             if detentes != 0:
                 aviao_y -= detentes * vel_aviao
@@ -205,6 +205,7 @@ def jogar():
                     if a_top < g_top or a_bot > g_bot:
                         game_over = True
                         som_gameover()
+                        consumir_sw()   # descarta cliques feitos durante a partida
                         break
 
                 if not obs[3] and a_bx > ox_dir:

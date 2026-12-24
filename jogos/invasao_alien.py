@@ -292,6 +292,7 @@ def jogar():
                     if lives <= 0:
                         game_over = True
                         som_gameover()
+                        consumir_sw()   # descarta cliques feitos durante a partida
                     continue
                 restantes_ab.append([bx, by])
             alien_bullets = restantes_ab
@@ -300,6 +301,7 @@ def jogar():
             if not any(a["alive"] for a in aliens):
                 vitoria = True
                 som_vitoria()
+                consumir_sw()   # descarta cliques feitos durante a partida
 
             # ===== Desenho =====
             for a in aliens:
